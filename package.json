@@ -5,9 +5,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "yarn eslint --ext .js,.ts,.vue src/ test/",
-    "test": "yarn vitest run",
-    "coverage": "yarn vitest run --coverage"
+    "lint": "eslint --ext .js,.ts,.vue src/ test/",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@types/lodash": "^4.14.191",
@@ -64,6 +64,13 @@
     },
     "./css": "./dist/style.css"
   },
-  "version": "0.0.10",
-  "packageManager": "yarn@3.2.1"
+  "version": "0.0.12",
+  "packageManager": "pnpm@12.21.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.15.0",
+      "onFail": "download"
+    }
+  }
 }

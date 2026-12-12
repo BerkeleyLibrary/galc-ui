@@ -21,13 +21,11 @@ that uses the dummy [`index.html`](index.html) page in the project root director
 1. Ensure you have the following prerequisites:
 
    - [Node.js](https://nodejs.org/en/)
-   - [Yarn](https://yarnpkg.com/)
+   - [pnpm](https://pnpm.io/)
 
    On macOS with [Homebrew](https://brew.sh/), the simplest way to do this is:
 
-   - `brew install node`
-   - `brew install corepack`
-   - `corepack enable`
+   - `brew install pnpm`
 
 2. Ensure that the [galc-api](https://github.com/BerkeleyLibrary/galc-api) back end is
    available and running on port 3000.
@@ -36,12 +34,12 @@ that uses the dummy [`index.html`](index.html) page in the project root director
  
    1. install the dependencies:
 
-      - `yarn install`
+      - `pnpm install`
 
    2. start the Vite development server
    
       - `vite`
-        - or `yarn vite`, depending on your shell/path setup
+        - or `pnpm run dev`, depending on your shell/path setup
    
    3. in the browser, navigate to [http://localhost:4000/](http://localhost:4000/).
 
@@ -50,8 +48,8 @@ that uses the dummy [`index.html`](index.html) page in the project root director
 This project uses [Vitest](https://vitest.dev), Vite's integrated test framework.
 Tests and code coverage are configured in [`vitest.config.ts`](vitest.config.ts).
 
-- `yarn test` runs the tests
-- `yarn coverage` runs the tests with coverage
+- `pnpm run test` runs the tests
+- `pnpm run coverage` runs the tests with coverage
 
 Be aware that currently not all files are covered (uncomment `all: true` in 
 `vitest.config.js` to see what files are not covered), but also that those
@@ -73,8 +71,8 @@ the range of lines may not be correct. Typical bnranch coverage issues include:
 This project uses [ESLint](https://eslint.org/) to check and enforce code style.
 ESLint plugins and style rules are configured in [`.eslintrc.js`](.eslintrc.js).
 
-- `yarn lint` runs the style checks
-- `yarn lint --fix` fixes those style problems that can be fixed automatically
+- `pnpm run lint` runs the style checks
+- `pnpm run lint --fix` fixes those style problems that can be fixed automatically
 
 ### Build, packaging, and deployment
 
@@ -84,18 +82,18 @@ The workflow in [`build.yml`](.github/workflows/build.yml) includes the followin
 jobs:
 
 1. `build`: on each push, pull request, or release:
-   - checks code style (`yarn lint`)
-   - runs tests and checks code coverage (`yarn coverage`)
-   - builds the NPM module (`yarn build`)
+   - checks code style (`pnpm run lint`)
+   - runs tests and checks code coverage (`pnpm run coverage`)
+   - builds the NPM module (`pnpm run build`)
    - saves the resulting `dist` directory as a build artifact
 2. `publish-snapshot`: on each workflow run or push to the `main` branch:
    - downloads the `dist` directory artifact from the `build` job
-   - using `yarn version`, sets the version number in `package.json` to
+   - using `pnpm version`, sets the version number in `package.json` to
      a temporary version number using the short commit hash (`0.0.0-<SHA1>`)
    - publishes this version to NPM, with the tag `snapshot`
 3. `publish-release`: on each release:
    - downloads the `dist` directory artifact from the `build` job
-   - using `yarn version`, sets the version number in `package.json` to
+   - using `pnpm version`, sets the version number in `package.json` to
      a semantic version based on the release Git tag
    - publishes this version to NPM, tagged `latest`
 

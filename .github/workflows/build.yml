@@ -1,9 +1,6 @@
 name: Build
 on: [ push, pull_request, release, workflow_dispatch ]
 
-env:
-  YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_GALC_UI_PUBLISH_TOKEN }}
-
 jobs:
   debug:
     runs-on: ubuntu-latest
@@ -23,35 +20,35 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      # This is required to confirm that GHA will use the right version of Yarn
+      # This is required to confirm that GHA will use the right version of pnpm
       - name: Enable Corepack
         run: corepack enable
 
-      - name: Check yarn version
+      - name: Check pnpm version
         run: |
-          if [ "`yarn --version`" != "`cat package.json | jq .packageManager -r | cut -c 6-`" ]; then
-            echo "::warning file=package.json,title=YarnVersionMismatch::Yarn `yarn --version` does not match required version"
+          if [ "`pnpm --version`" != "`cat package.json | jq .packageManager -r | cut -c 6-`" ]; then
+            echo "::warning file=package.json,title=PnpmVersionMismatch::pnpm `pnpm --version` does not match required version"
           else
-            echo "::notice file=package.json,title=YarnVersionMatch::Yarn `yarn --version` matches required version"
+            echo "::notice file=package.json,title=PnpmVersionMatch::pnpm `pnpm --version` matches required version"
           fi
 
       - name: Cache node modules
         uses: actions/cache@v4
         with:
           path: ~/node_modules
-          key: cache-${{ hashFiles('**/yarn.lock') }}
+          key: cache-${{ hashFiles('**/pnpm-lock.yaml') }}
 
       - name: Install dependencies
-        run: yarn install
+        run: pnpm install
 
       - name: Check style
-        run: yarn lint
+        run: pnpm run lint
 
       - name: Run tests w/coverage
-        run: yarn coverage
+        run: pnpm run coverage
 
       - name: Build
-        run: yarn build
+        run: pnpm run build
 
       - name: Upload distribution
         if: ${{ always() }}
@@ -83,10 +80,23 @@ jobs:
           name: dist
           path: dist
 
+      - name: Setup pnpm
+        uses: pnpm/setup@v3
+        with:
+          version: 12.21.0
+
       - name: Publish latest snapshot
+        env:
+          pnpm_config__auth: |
+            {
+              "https://registry.npmjs.org": {
+                "@": {
+                  "authToken": ${{ toJSON(secrets.NPM_GALC_UI_PUBLISH_TOKEN) }}
+                }
+              }
+            }
         run: |
-          yarn version 0.0.0-"${GITHUB_SHA:0:7}" --immediate
-          yarn npm publish --access public --tag snapshot
+          pnpm publish --no-git-checks --new-version 0.0.0-"${GITHUB_SHA:0:7}" --access public --tag snapshot
 
   publish-release:
     needs: build
@@ -103,9 +113,22 @@ jobs:
           name: dist
           path: dist
 
+      - name: Setup pnpm
+        uses: pnpm/setup@v3
+        with:
+          version: 12.21.0
+
       - name: Publish release package
+        env:
+          pnpm_config__auth: |
+            {
+              "https://registry.npmjs.org": {
+                "@": {
+                  "authToken": ${{ toJSON(secrets.NPM_GALC_UI_PUBLISH_TOKEN) }}
+                }
+              }
+            }
         # NOTE: Assumes tag in form x.y.z
         # TODO: figure out why ${{github.event.release.tag_name}} doesn't work
         run: |
-          yarn version "${{github.ref_name}}" --immediate
-          yarn npm publish --access public --tag latest
+          pnpm publish --no-git-checks --new-version "${{ github.ref_name }}" --access public --tag latest
